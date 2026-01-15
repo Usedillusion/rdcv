@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useRef, useState, useEffect } from "react";
@@ -22,10 +23,11 @@ export default function ContentList({
   fallbackItemImage,
   viewMoreText = "Read More",
 }: ContentListProps) {
-  const component = useRef(null);
-  const itemsRef = useRef<Array<HTMLLIElement | null>>([]);
+  // (optional) add concrete element types for these refs:
+  const component = useRef<HTMLUListElement | null>(null);
+  const itemsRef = useRef<(HTMLLIElement | null)[]>([]);
+  const revealRef = useRef<HTMLDivElement | null>(null);
 
-  const revealRef = useRef(null);
   const [currentItem, setCurrentItem] = useState<null | number>(null);
   const [hovering, setHovering] = useState(false);
   const lastMousePos = useRef({ x: 0, y: 0 });
@@ -35,7 +37,7 @@ export default function ContentList({
   useEffect(() => {
     // Animate list-items in with a stagger
     let ctx = gsap.context(() => {
-      itemsRef.current.forEach((item, index) => {
+      itemsRef.current.forEach((item) => {
         gsap.fromTo(
           item,
           {
@@ -49,7 +51,7 @@ export default function ContentList({
             ease: "elastic.out(1,0.3)",
             stagger: 0.2,
             scrollTrigger: {
-              trigger: item,
+              trigger: item as Element | null,
               start: "top bottom-=100px",
               end: "bottom center",
               toggleActions: "play none none none",
@@ -142,7 +144,10 @@ export default function ContentList({
         {items.map((post, index) => (
           <li
             key={index}
-            ref={(el) => (itemsRef.current[index] = el)}
+            // IMPORTANT FIX: ensure the ref callback returns void (no implicit return)
+            ref={(el) => {
+              itemsRef.current[index] = el;
+            }}
             onMouseEnter={() => onMouseEnter(index)}
             className="list-item opacity-0"
           >
@@ -173,11 +178,12 @@ export default function ContentList({
           className="hover-reveal pointer-events-none absolute left-0 top-0 -z-10 h-[320px] w-[220px] rounded-lg bg-cover bg-center opacity-0 transition-[background] duration-300"
           style={{
             backgroundImage:
-              currentItem !== null ? `url(${contentImages[currentItem]})` : "",
+              currentItem !== null ? `url(${contentImages[currentItem] ?? ""})` : "",
           }}
           ref={revealRef}
-        ></div>
+        />
       </ul>
     </>
   );
 }
+``

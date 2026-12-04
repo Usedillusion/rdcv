@@ -34,3 +34,7 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+
+## Environment
+
+Set `REVALIDATE_SECRET` in Vercel (Production and Preview) and use the same value as the secret on the Prismic webhook that POSTs to `/api/revalidate`. The route also accepts an `x-revalidate-secret` header, which is useful for manual testing. Do not commit the real secret.

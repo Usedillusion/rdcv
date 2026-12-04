@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation";
 
 import {
   SliceSimulator,
@@ -13,6 +14,10 @@ export default async function SliceSimulatorPage({
 }: SliceSimulatorParams & {
   searchParams: Promise<{ state?: string }>;
 }) {
+  if (process.env.NODE_ENV === "production") {
+    notFound();
+  }
+
   const { state } = await searchParams;     // ✅ await in Next 15
   const slices = getSlices(state);          // simulator helper builds slices from state
 

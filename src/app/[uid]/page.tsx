@@ -13,13 +13,14 @@ import { components } from "@/slices";
 type Params = { uid: string };
 
 
-export default async function Page({ params }: { params: Params }) {
+export default async function Page({ params }: { params: Promise<Params> }) {
+  const { uid } = await params;
 
   const client = createClient();
 
   const page = await client
 
-    .getByUID("page", params.uid)
+    .getByUID("page", uid)
 
     .catch(() => notFound());
 
@@ -35,15 +36,16 @@ export async function generateMetadata({
 
 }: {
 
-  params: Params;
+  params: Promise<Params>;
 
 }): Promise<Metadata> {
+  const { uid } = await params;
 
   const client = createClient();
 
   const page = await client
 
-    .getByUID("page", params.uid)
+    .getByUID("page", uid)
 
     .catch(() => notFound());
 

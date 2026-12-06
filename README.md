@@ -1,40 +1,52 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# rdowner.com
 
-## Getting Started
+Source for [www.rdowner.com](https://www.rdowner.com), Richard Downer's personal site.
 
-First, run the development server:
+- [Next.js 15](https://nextjs.org/) (App Router) with React 19
+- [Prismic](https://prismic.io/) for content, with [Slice Machine](https://prismic.io/docs/slice-machine) for slices
+- [Tailwind CSS](https://tailwindcss.com/) and the typography plugin
+- [GSAP](https://gsap.com/) for animation (honours `prefers-reduced-motion`)
+- [React Three Fiber](https://r3f.docs.pmnd.rs/) and drei for the 3D hero shapes
+
+## Getting started
 
 ```bash
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000). Content is read from the public Prismic repository named in `slicemachine.config.json` (`rdcv`), so no secrets are needed to run, lint or build the site locally.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
+| Command                  | What it does                                              |
+| ------------------------ | --------------------------------------------------------- |
+| `npm run dev`            | Start the dev server                                      |
+| `npm run build`          | Production build                                          |
+| `npm start`              | Serve the production build                                |
+| `npm run lint`           | ESLint (warnings fail)                                    |
+| `npx tsc --noEmit`       | Type check                                                |
+| `npm run slicemachine`   | Start Slice Machine to edit slices and custom types       |
 
-## Learn More
+The Slice Simulator at `/slice-simulator` is only available in development; it returns 404 in production.
 
-To learn more about Next.js, take a look at the following resources:
+## Project layout
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- `src/app` - routes: `/`, `/[uid]` (pages), `/blog/[uid]`, `/projects/[uid]`, `robots.txt`, `sitemap.xml` and the `/api` routes (Prismic preview and revalidate webhook)
+- `src/slices` - Slice Machine slices (Hero, Biography, ContentIndex, ...)
+- `src/components` - shared components (NavBar, Header, Footer, ...)
+- `src/lib/metadata.ts` - shared SEO metadata (title, Open Graph, Twitter) built from Prismic fields
+- `src/prismicio.ts` - Prismic client and route resolver. Keep the routes in step with `src/app`
+- `customtypes` - Prismic custom type definitions
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
+## SEO
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+`metadataBase` is `https://www.rdowner.com`. Each page takes its title, description and social image from its Prismic SEO fields, then the **Settings** document (`meta_title`, `meta_description`, `og_image`), then a built-in default. `robots.txt` and `sitemap.xml` are generated from Prismic, so new pages, blog posts and projects appear automatically.
 
 ## Environment
 
-Set `REVALIDATE_SECRET` in Vercel (Production and Preview) and use the same value as the secret on the Prismic webhook that POSTs to `/api/revalidate`. The route also accepts an `x-revalidate-secret` header, which is useful for manual testing. Do not commit the real secret.
+Set `REVALIDATE_SECRET` in Vercel (Production and Preview) and use the same value as the secret on the Prismic webhook that POSTs to `/api/revalidate`. The route also accepts an `x-revalidate-secret` header, which is useful for manual testing. Do not commit the real secret. See `.env.example`.
+
+## Deployment
+
+Pushing to `master` deploys to Vercel. Pull requests get a Vercel preview deployment.

@@ -3,6 +3,7 @@ import { SliceZone } from "@prismicio/react";
 
 import { createClient } from "@/prismicio";
 import { components } from "@/slices";
+import { buildMetadata } from "@/lib/metadata";
 
 export default async function Page() {
   const client = createClient();
@@ -13,10 +14,16 @@ export default async function Page() {
 
 export async function generateMetadata(): Promise<Metadata> {
   const client = createClient();
-  const page = await client.getSingle("homepage");
+  const [page, settings] = await Promise.all([
+    client.getSingle("homepage"),
+    client.getSingle("settings"),
+  ]);
 
-  return {
-    title: page.data.meta_title,
-    description: page.data.meta_description,
-  };
+  // The homepage uses the site-level title and description from Settings
+  // (the homepage SEO fields only supply its social image).
+  return buildMetadata({
+    settings,
+    images: [page.data.meta_image],
+    path: "/",
+  });
 }

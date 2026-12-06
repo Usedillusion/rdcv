@@ -3,27 +3,34 @@ import * as prismicNext from "@prismicio/next";
 import config from "../slicemachine.config.json";
 
 /**
- * The project's Prismic repository name....
+ * The project's Prismic repository name.
  */
 export const repositoryName = 
   process.env.NEXT_PUBLIC_PRISMIC_ENVIRONMENT || config.repositoryName;
 
 /**
- * AA list of Route Resolver objects that define how a document's `url` field is resolved.
+ * A list of Route Resolver objects that define how a document's `url` field is resolved.
  *
  * {@link https://prismic.io/docs/route-resolver#route-resolver}
  */
-// TODO: Update the routes array to match your project's route structure.
+// These must match the routes in `src/app`.
 const routes: prismic.ClientConfig["routes"] = [
-  // Examples:
-   {
-   	type: "homepage",
-   	path: "/",
-   },
-   {
-   	type: "page",
-   	path: "/:uid",
-   },
+  {
+    type: "homepage",
+    path: "/",
+  },
+  {
+    type: "page",
+    path: "/:uid",
+  },
+  {
+    type: "blog_post",
+    path: "/blog/:uid",
+  },
+  {
+    type: "project",
+    path: "/projects/:uid",
+  },
 ];
 
 /**

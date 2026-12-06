@@ -1,6 +1,7 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { createClient } from "@/prismicio";
+import { buildMetadata } from "@/lib/metadata";
 import ContentBody from "@/components/ContentBody";
 
 type Params = { uid: string };
@@ -26,14 +27,20 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { uid } = await params;
   const client = createClient();
-  const page = await client
-    .getByUID("blog_post", uid)
-    .catch(() => notFound());
+  const [page, settings] = await Promise.all([
+    client.getByUID("blog_post", uid).catch(() => notFound()),
+    client.getSingle("settings"),
+  ]);
 
-  return {
-    title: page.data.meta_title,
+  return buildMetadata({
+    settings,
+    title: page.data.meta_title || page.data.title,
     description: page.data.meta_description,
-  };
+    images: [page.data.meta_image],
+    path: `/blog/${uid}`,
+    type: "article",
+    publishedTime: page.data.date,
+  });
 }
 
 export async function generateStaticParams() {

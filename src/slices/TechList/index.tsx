@@ -1,5 +1,6 @@
 "use client";
 
+import type { JSX } from "react";
 import { Content } from "@prismicio/client";
 import { SliceComponentProps } from "@prismicio/react";
 import React, { useLayoutEffect, useRef } from "react";

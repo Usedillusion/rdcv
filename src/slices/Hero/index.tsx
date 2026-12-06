@@ -23,53 +23,58 @@ export type HeroProps = SliceComponentProps<Content.HeroSlice>;
 const Hero = ({ slice }: HeroProps): JSX.Element => {
   const component = useRef(null);
 
-    useEffect(()=>{
-      let ctx = gsap.context(()=>{
-        const tl = gsap.timeline()
+  useEffect(() => {
+    const root = component.current as HTMLElement | null;
+    if (!root) return;
 
-          tl.fromTo(".name-animation",{
-            x: -100, opacity:0, rotate: -60, 
+    // GSAP is in charge from here on (see `.js-reveal` in globals.css).
+    root
+      .querySelectorAll(".js-reveal")
+      .forEach((el) => el.classList.remove("js-reveal"));
+
+    // Honour prefers-reduced-motion: only animate when motion is acceptable.
+    // Otherwise the text is simply shown.
+    const mm = gsap.matchMedia(root);
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      const tl = gsap.timeline();
+
+      tl.fromTo(
+        ".name-animation",
+        { x: -100, opacity: 0, rotate: -60 },
+        {
+          x: 0,
+          opacity: 1,
+          rotate: 0,
+          ease: "circ.out",
+          duration: 0.2,
+          transformOrigin: "left top",
+          stagger: {
+            each: 0.1,
+            from: "random",
           },
-          {
-            x:0,
-            opacity: 1,
-            rotate:0,
-            ease:"circ.out",
-            duration:0.2,
-            transformOrigin: "left top",
-            //delay:0.2,
-            stagger:{
-              each: 0.1,
-              from: "random",
-            },
-          }
-          
-          );
+        },
+      );
 
-          tl.fromTo(".job-title", {
-            y:20,
-            opacity:0,
-            scale:1.2
-          }, {
-            opacity:1,
-            y:0,
-            duration:.3,
-            scale:1,
-            ease:"elastic.out(2,0.3)",
+      tl.fromTo(
+        ".job-title",
+        { y: 20, opacity: 0, scale: 1.2 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.3,
+          scale: 1,
+          ease: "elastic.out(2,0.3)",
+        },
+      );
+    });
 
-          });
-
-      }, component);
-      return () => ctx.revert();
-      }, []);
-    
-    
-
+    return () => mm.revert();
+  }, []);
 
 const renderLetters = (name:KeyTextField, key:string) =>{
   if (!name) return;
   return name.split("").map((letter, index) =>(
-    <span key={index} className={`name-animation name-animation-${key} inline-block opacity-0`}>
+    <span key={index} className={`name-animation name-animation-${key} inline-block js-reveal`}>
       {letter}
     </span>
   ))
@@ -96,7 +101,7 @@ const renderLetters = (name:KeyTextField, key:string) =>{
         </span>
           </h1>
           <span className="job-title block bg-gradient-to-tr from-yellow-500 via-yellow-200 to-yellow-500 bg-clip-text 
-          text-2xl font-bold uppercase tracking-[.2em] text-transparent opacity-0 md:text-4xl">
+          text-2xl font-bold uppercase tracking-[.2em] text-transparent js-reveal md:text-4xl">
             {slice.primary.tag_line}
           </span>
       </div>

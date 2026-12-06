@@ -5,10 +5,11 @@ import ContentBody from "@/components/ContentBody";
 
 type Params = { uid: string };
 
-export default async function Page({ params }: { params: Params }) {
+export default async function Page({ params }: { params: Promise<Params> }) {
+  const { uid } = await params;
   const client = createClient();
   const page = await client
-    .getByUID("project", params.uid)
+    .getByUID("project", uid)
     .catch(() => notFound());
 
   return <ContentBody page={page}/>;
@@ -17,11 +18,12 @@ export default async function Page({ params }: { params: Params }) {
 export async function generateMetadata({
   params,
 }: {
-  params: Params;
+  params: Promise<Params>;
 }): Promise<Metadata> {
+  const { uid } = await params;
   const client = createClient();
   const page = await client
-    .getByUID("project", params.uid)
+    .getByUID("project", uid)
     .catch(() => notFound());
 
   return {

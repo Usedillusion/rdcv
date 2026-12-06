@@ -11,7 +11,7 @@
   },
   "dependencies": {
     "@prismicio/client": "^7.3.1",
-    "@prismicio/next": "^1.7.2",
+    "@prismicio/next": "^3.0.0",
     "@prismicio/react": "^3.5.1",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
